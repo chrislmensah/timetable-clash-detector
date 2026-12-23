@@ -1,0 +1,68 @@
+# Design Note
+
+This is the Week 1 checkpoint (1 to 2 pages). Lines marked **Fill in** need your group's own reasoning, because the examiner can ask about them.
+
+## How the program flows
+
+```
+registrations.csv   rooms.csv   timetable.csv
+          \            |            /
+                   loader.py  ----> error messages
+                       |
+                   checks.py  ----> list of problems
+                       |
+                   suggest.py ----> moves, corrected timetable
+                       |
+                   report.py  ----> text report, CSV report,
+                                    corrected_timetable.csv
+
+main.py calls each module in this order.
+timetable.pl reads the same data separately and checks it with rules.
+```
+
+## Data structures
+
+| Data | Structure | Example |
+|---|---|---|
+| Registrations | dictionary: student to set of courses | `{"10432": {"CSM251", "MATH221"}}` |
+| Rooms | dictionary: room to capacity | `{"LT-2": 150}` |
+| Timetable | dictionary: course to (date, session, room) | `{"CSM251": ("2026-05-12", "AM", "LT-1")}` |
+| Conflict graph | dictionary: course to set of courses | `{"CSM251": {"MATH221"}}` |
+| Errors | list of messages | `["rooms.csv line 3: ..."]` |
+
+**Fill in:** why is a set better than a list for a student's courses?
+
+**Fill in:** why is the timetable stored by course and not by slot?
+
+## Decisions
+
+The "Current choice" column matches the starter files. Change it if your group disagrees.
+
+| Question | Current choice | Our reason (fill in) |
+|---|---|---|
+| How are course codes written? | No spaces, capitals: `CSM251` | |
+| Which sessions exist? | AM and PM | |
+| What is consecutive? | AM then PM on the same day; PM then next morning does not count | |
+| How is over capacity counted? | Per paper, even if two papers share a room | |
+| Which slots can a paper move to? | Not yet decided: dates already in the timetable, or a fixed exam period | |
+| What is tried first when a room is too small? | Another room in the same slot, as in Scenario 2 | |
+| What if no slot works? | Not yet decided | |
+| What happens to a row with an error? | Report it, skip it and continue | |
+
+**Note on AM and PM:** with only two sessions, a student with three papers in one day must also have a clash. Any heavy day will therefore appear in both checks.
+
+## Algorithms
+
+**Finding clashes.** For each student, compare each pair of their own courses. Report a pair if the date and session match.
+
+**Fill in:** how does the work grow with the number of students and courses per student?
+
+**Suggesting moves.** Join two courses in the graph if they share a student. Take the course with the most conflicts first. Give it the earliest valid slot with a free room that is big enough, update the timetable, then take the next course.
+
+**Fill in:** why must the timetable be updated after every move?
+
+**Fill in:** greedy colouring does not always find the best answer. When could it fail?
+
+## Test plan
+
+See `TEST_PLAN.md`.

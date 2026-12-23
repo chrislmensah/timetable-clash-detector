@@ -1,0 +1,78 @@
+# Test Plan
+
+The brief asks for at least 25 pytest tests. This plan lists 39 cases, which leaves room for a few to be dropped. Write the test code yourselves and tick each one when it passes.
+
+## Expected counts for the sample datasets
+
+| Dataset | Clashes | Over capacity | Double-booked | Heavy days | Consecutive pairs |
+|---|---|---|---|---|---|
+| clean | 0 | 0 | 0 | 0 | 0 |
+| few | 1 | 1 | 0 | 0 | 1 |
+| many | 199 | 4 | 3 | 150 | 469 |
+
+These depend on the current choices in `DESIGN_NOTE.md`. A clash is one pair of courses for one student.
+
+`invalid` should give 7 errors: `rooms.csv` lines 3 and 4, `timetable.csv` lines 3, 4 and 5, and `registrations.csv` lines 3 and 4.
+
+## Loader
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 1 | `" csm 251 "` | `"CSM251"` | [ ] |
+| 2 | `"CSM251"` | Unchanged | [ ] |
+| 3 | Valid rooms file | Correct dictionary, no errors | [ ] |
+| 4 | Capacity `abc` | Error with line number | [ ] |
+| 5 | Capacity `-5` | Error with line number | [ ] |
+| 6 | File does not exist | Clear message, no stack trace | [ ] |
+| 7 | Valid timetable | Correct dictionary, no errors | [ ] |
+| 8 | Unknown room | Error with line number | [ ] |
+| 9 | Date `2026-02-30` | Error with line number | [ ] |
+| 10 | Session `NIGHT` | Error with line number | [ ] |
+| 11 | Valid registrations | Each student has the right courses | [ ] |
+| 12 | Unknown course | Error with line number | [ ] |
+| 13 | Same registration twice | Counted once | [ ] |
+
+## Checks
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 14 | Two papers in the same slot | One clash | [ ] |
+| 15 | Two papers on one day, different sessions | No clash | [ ] |
+| 16 | Three papers in the same slot | Three clashing pairs | [ ] |
+| 17 | 150 students, capacity 150 | No problem | [ ] |
+| 18 | 180 students, capacity 150 | Over capacity | [ ] |
+| 19 | Two papers, same room and slot | Double-booked | [ ] |
+| 20 | Two papers, same room, different session | No problem | [ ] |
+| 21 | Three papers in one day | Heavy day | [ ] |
+| 22 | Two papers in one day | Not a heavy day | [ ] |
+| 23 | AM then PM on one day | Consecutive | [ ] |
+| 24 | PM then AM the next day | Not consecutive | [ ] |
+
+## Suggestions
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 25 | Two courses share a student | Joined in the graph | [ ] |
+| 26 | Two courses share no student | Not joined | [ ] |
+| 27 | Scenario 2 | CSM281 moves to Great Hall, same slot | [ ] |
+| 28 | A clashing course | Moves to the earliest valid slot | [ ] |
+| 29 | Two courses must move | The moves do not collide | [ ] |
+| 30 | No valid slot exists | Clear message, no crash | [ ] |
+| 31 | After suggesting | Original timetable unchanged | [ ] |
+
+## Reports and full program
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 32 | Scenario 1 output | Matches the brief exactly | [ ] |
+| 33 | Counts per course and per student | Correct on `few` | [ ] |
+| 34 | Corrected timetable | Can be loaded again without errors | [ ] |
+| 35 | `invalid` dataset | All 7 errors, no stack trace | [ ] |
+| 36 | Python and Prolog on `clean` | Same clash count | [ ] |
+| 37 | Python and Prolog on `few` | Same clash count | [ ] |
+| 38 | Python and Prolog on `many` | Same clash count | [ ] |
+| 39 | 5,000 students, 300 courses, 40 slots | Under 5 seconds | [ ] |
+
+## Recording results
+
+Copy the final `python -m pytest -v` output into `tests/TEST_RESULTS.md`, with the date, pass and fail counts, and the performance time. The brief also asks for coverage where the tools support it.
