@@ -13,7 +13,7 @@ SESSIONS = ("AM", "PM")
 
 def normalise_course(code):
     """Return a course code in one standard form: 'csm 251 ' -> 'CSM251'."""
-    raise NotImplementedError("Task 1")
+    return "".join(code.split()).upper()
 
 
 def load_rooms(path):
