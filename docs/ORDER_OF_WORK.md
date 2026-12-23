@@ -58,7 +58,7 @@ If a check fails, fix the code and run both commands again. Change a test only i
 |---|---|---|
 | [ ] | Confirm in writing that group work is allowed, and what each member submits | |
 | [ ] | Install Python 3.11+, pytest, Ruff and SWI-Prolog on every member's computer | |
-| [ ] | Run `git init` and make the first commit | |
+| [x] | Run `git init` and make the first commit | |
 | [ ] | Create a private GitHub repo, push to it and check that Actions runs | |
 | [ ] | Agree the decisions in `DESIGN_NOTE.md` and fill in the reasons | |
 | [ ] | Read the Project 04 brief and Section C together | |
@@ -69,8 +69,8 @@ If a check fails, fix the code and run both commands again. Change a test only i
 
 | Done | Task | File | Owner |
 |---|---|---|---|
-| [ ] | `normalise_course` | `loader.py` | |
-| [ ] | `load_rooms` | `loader.py` | |
+| [x] | `normalise_course` | `loader.py` | |
+| [x] | `load_rooms` | `loader.py` | |
 | [ ] | `load_timetable` | `loader.py` | |
 | [ ] | `load_registrations` | `loader.py` | |
 | [ ] | `find_clashes` | `checks.py` | |
