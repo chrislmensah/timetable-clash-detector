@@ -8,6 +8,9 @@ Data shapes used by the whole program:
     errors        : list of messages, each naming the file and line number
 """
 
+import csv
+from pathlib import Path
+
 SESSIONS = ("AM", "PM")
 
 
@@ -18,7 +21,24 @@ def normalise_course(code):
 
 def load_rooms(path):
     """Read rooms.csv (room, capacity). Return (rooms, errors)."""
-    raise NotImplementedError("Task 2")
+    rooms = {}
+    errors = []
+    name = Path(path).name
+    try:
+        # utf-8-sig also accepts files saved by Excel, which start with a hidden mark
+        with open(path, newline="", encoding="utf-8-sig") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                capacity = (row["capacity"] or "").strip()
+                if capacity.isdecimal() and int(capacity) > 0:
+                    rooms[row["room"].strip()] = int(capacity)
+                else:
+                    errors.append(
+                        f"{name} line {reader.line_num}: invalid capacity '{capacity}'"
+                    )
+    except FileNotFoundError:
+        errors.append(f"{name}: file not found")
+    return rooms, errors
 
 
 def load_timetable(path, rooms):
