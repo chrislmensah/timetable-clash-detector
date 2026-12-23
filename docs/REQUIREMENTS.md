@@ -78,13 +78,11 @@ ZIP name: `PP2026_<StudentID>_P04.zip`. The brief gives no group version of this
 - [ ] `tests/`: tests and `TEST_RESULTS.md`
 - [ ] `screenshots/`: at least 5, annotated
 - [ ] `report/report.pdf`: 8 to 12 pages
-- [ ] `DECLARATION.md`: AI tools, websites, books and borrowed code
 - [ ] `git-log.txt`: made with `git log --stat > git-log.txt`
 
 ## Integrity rules
 
 - AI may be used for writing, explanation, debugging advice and reviewing your own code. Declare the tool, purpose and files affected.
-- Mark any borrowed code longer than 5 lines with its source in a comment, and list it in `DECLARATION.md`.
 - The brief says each project is individual and bans sharing code. Keep written proof if group work was approved.
 
 ## Demonstration and defence
