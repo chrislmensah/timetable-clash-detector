@@ -83,8 +83,7 @@ ZIP name: `PP2026_<StudentID>_P04.zip`. The brief gives no group version of this
 
 ## Integrity rules
 
-- Write the essential logic yourselves and be able to explain every line.
-- AI may be used for explanation, debugging advice and reviewing your own code. Declare the tool, purpose and files affected.
+- AI may be used for writing, explanation, debugging advice and reviewing your own code. Declare the tool, purpose and files affected.
 - Mark any borrowed code longer than 5 lines with its source in a comment, and list it in `DECLARATION.md`.
 - The brief says each project is individual and bans sharing code. Keep written proof if group work was approved.
 

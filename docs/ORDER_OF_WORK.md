@@ -4,17 +4,64 @@ Project 04: Examination Timetable Clash Detector, Group 4
 
 Due date: ____________
 
-Finish each stage before starting the next. Write the owner's name beside each task and tick it when the code is tested and committed. Commit at least twice a week (rule C3).
+Finish each stage before starting the next. Write the owner's name beside each task and tick it when the code is tested and committed. Commit at least twice a week (rule C3). Get the lab supervisor's sign-off each week; missing two checkpoints triggers a review meeting (Section C7).
+
+## Code quality rules
+
+- **Follow the order of work.** Finish, test and commit each stage before starting the next.
+- **Keep it clean.** Give each function one job, use clear names and delete unused code and leftover print statements.
+- **Keep it concise.** Use the simplest solution that works. Add no features the brief doesn't ask for.
+- **Keep it clear.** Give every function a short docstring. Use comments to explain why, not to repeat the code.
+- **Check for AI errors.** Look for functions or modules that don't exist, wrong assumptions about the CSV files, missed edge cases and banned libraries (pandas, networkx, constraint solvers).
+- **Stay procedural.** Define no classes in the Python part.
+- **Prove it works.** Run `python -m pytest` before every commit and compare the results with `TEST_PLAN.md`.
+
+## Workflow for every task
+
+1. Take one task from the stages below.
+2. Write its test, using the cases in `TEST_PLAN.md`.
+3. Run the test and see it fail because the code isn't written yet.
+4. Write just enough code to make it pass, then run it again.
+5. Tidy the code: clear names, a docstring, nothing unused.
+6. Run all the checks:
+
+   ```
+   python -m ruff check .
+   python -m pytest
+   ```
+
+7. Read the changes with `git diff` and make sure each line can be explained.
+8. Commit and push:
+
+   ```
+   git add .
+   git commit -m "Add load_rooms with tests"
+   git push
+   ```
+
+9. Check the Actions tab on GitHub. Fix a red cross before taking the next task.
+
+If a check fails, fix the code and run both commands again. Change a test only if the test itself is wrong.
+
+## Automated checks
+
+| Tool | What it catches | When it runs |
+|---|---|---|
+| Ruff | Unused imports, undefined names, some common bugs | Before every commit |
+| pytest | Wrong results | Before every commit |
+| GitHub Actions | Repeats Ruff and pytest (`.github/workflows/checks.yml`) | On every push |
+| CodeRabbit (optional) | Possible logic mistakes; list it in `DECLARATION.md` if used | Before a commit |
 
 ## Stage 1: Design and setup (Week 1)
 
 | Done | Task | Owner |
 |---|---|---|
 | [ ] | Confirm in writing that group work is allowed, and what each member submits | |
-| [ ] | Install Python 3.11+, pytest and SWI-Prolog on every member's computer | |
+| [ ] | Install Python 3.11+, pytest, Ruff and SWI-Prolog on every member's computer | |
 | [ ] | Run `git init` and make the first commit | |
+| [ ] | Create a private GitHub repo, push to it and check that Actions runs | |
 | [ ] | Agree the decisions in `DESIGN_NOTE.md` and fill in the reasons | |
-| [ ] | Read `REQUIREMENTS.md` together | |
+| [ ] | Read the Project 04 brief and Section C together | |
 
 **Finished when:** `python -m pytest` runs on every computer and the design note is complete.
 
@@ -44,7 +91,7 @@ Finish each stage before starting the next. Write the owner's name beside each t
 | [ ] | Join everything together | `main.py` | |
 | [ ] | Clear messages for every invalid input | all | |
 
-**Finished when:** both scenarios in `REQUIREMENTS.md` print exactly as the brief shows.
+**Finished when:** both scenarios in Section F of the brief print exactly as shown.
 
 ## Stage 4: Prolog version (Week 4)
 
@@ -83,8 +130,8 @@ Finish each stage before starting the next. Write the owner's name beside each t
 | [ ] | Practise the demonstration and defence | |
 | [ ] | Export the Git log and build the ZIP | |
 
-**Finished when:** every item in the submission checklist in `REQUIREMENTS.md` is ticked.
+**Finished when:** every item in the brief's submission list (Section C2) is in the ZIP.
 
-<!-- ## If you have only four weeks
+## If you have only four weeks
 
-The brief says to combine Weeks 1 and 2, and Weeks 5 and 6. -->
+The brief says to combine Weeks 1 and 2, and Weeks 5 and 6.

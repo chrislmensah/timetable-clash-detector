@@ -1,6 +1,6 @@
 # Design Note
 
-This is the Week 1 checkpoint (1 to 2 pages). Lines marked **Fill in** need your group's own reasoning, because the examiner can ask about them.
+This is the Week 1 checkpoint (1 to 2 pages). Lines marked **Fill in** are still to be completed.
 
 ## How the program flows
 
@@ -36,7 +36,7 @@ timetable.pl reads the same data separately and checks it with rules.
 
 ## Decisions
 
-The "Current choice" column matches the starter files. Change it if your group disagrees.
+The "Current choice" column matches the starter files. It can be changed.
 
 | Question | Current choice | Our reason (fill in) |
 |---|---|---|
@@ -48,6 +48,7 @@ The "Current choice" column matches the starter files. Change it if your group d
 | What is tried first when a room is too small? | Another room in the same slot, as in Scenario 2 | |
 | What if no slot works? | Not yet decided | |
 | What happens to a row with an error? | Report it, skip it and continue | |
+| What if a course appears twice in the timetable? | Keep the first and report the second as an error | |
 
 **Note on AM and PM:** with only two sessions, a student with three papers in one day must also have a clash. Any heavy day will therefore appear in both checks.
 

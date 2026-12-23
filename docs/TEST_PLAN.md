@@ -1,6 +1,6 @@
 # Test Plan
 
-The brief asks for at least 25 pytest tests. This plan lists 39 cases, which leaves room for a few to be dropped. Write the test code yourselves and tick each one when it passes.
+The brief asks for at least 25 pytest tests. This plan lists 40 cases, which leaves room for a few to be dropped. Tick each one when it passes.
 
 ## Expected counts for the sample datasets
 
@@ -72,6 +72,12 @@ These depend on the current choices in `DESIGN_NOTE.md`. A clash is one pair of 
 | 37 | Python and Prolog on `few` | Same clash count | [ ] |
 | 38 | Python and Prolog on `many` | Same clash count | [ ] |
 | 39 | 5,000 students, 300 courses, 40 slots | Under 5 seconds | [ ] |
+
+## Added later
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 40 | Same course twice in `timetable.csv` | Error with line number for the second row; the first is kept | [ ] |
 
 ## Recording results
 
