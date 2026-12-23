@@ -18,12 +18,12 @@ These depend on the current choices in `DESIGN_NOTE.md`. A clash is one pair of 
 
 | No. | Case | Expected | Done |
 |---|---|---|---|
-| 1 | `" csm 251 "` | `"CSM251"` | [ ] |
-| 2 | `"CSM251"` | Unchanged | [ ] |
-| 3 | Valid rooms file | Correct dictionary, no errors | [ ] |
-| 4 | Capacity `abc` | Error with line number | [ ] |
-| 5 | Capacity `-5` | Error with line number | [ ] |
-| 6 | File does not exist | Clear message, no stack trace | [ ] |
+| 1 | `" csm 251 "` | `"CSM251"` | [x] |
+| 2 | `"CSM251"` | Unchanged | [x] |
+| 3 | Valid rooms file | Correct dictionary, no errors | [x] |
+| 4 | Capacity `abc` | Error with line number | [x] |
+| 5 | Capacity `-5` | Error with line number | [x] |
+| 6 | File does not exist | Clear message, no stack trace | [x] |
 | 7 | Valid timetable | Correct dictionary, no errors | [ ] |
 | 8 | Unknown room | Error with line number | [ ] |
 | 9 | Date `2026-02-30` | Error with line number | [ ] |
