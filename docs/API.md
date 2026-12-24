@@ -10,6 +10,8 @@ The API lets another program, such as an exams system or student portal, send a 
 python src/api.py samples/few
 ```
 
+Swagger page, for trying each address in a browser: `http://127.0.0.1:8000/docs`.
+
 Base address: `http://127.0.0.1:8000`. The folder supplies the data for the `GET` addresses.
 
 ## Addresses
@@ -142,4 +144,4 @@ print(result["clashes"])
 ## Limits
 
 - It runs on one computer and has no login. Don't put it online with real student data.
-- `wsgiref` is meant for learning and testing, not for heavy use.
+- It needs the packages in `requirements.txt`. The command-line program does not.
