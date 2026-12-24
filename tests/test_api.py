@@ -1,5 +1,6 @@
 """Tests for api.py."""
 
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -99,3 +100,70 @@ def test_home_address_opens_the_swagger_page():
     response = open_client("few").get("/")
     assert response.status_code == 200
     assert "swagger" in response.text.lower()
+
+
+def read_api_sample(name):
+    """Return the JSON data in one file from samples/api."""
+    return json.loads((SAMPLES / "api" / name).read_text(encoding="utf-8"))
+
+
+def test_suggestions_include_the_move_to_great_hall():
+    response = open_client("few").get("/suggestions")
+    assert response.status_code == 200
+    move = {"course": "CSM281", "date": "2026-05-12", "session": "AM", "room": "Great Hall"}
+    assert move in response.json()
+
+
+def test_unplaced_is_empty_when_every_problem_is_solved():
+    response = open_client("few").get("/unplaced")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_corrected_timetable_lists_every_course():
+    timetable = open_client("few").get("/corrected-timetable").json()
+    assert len(timetable) == 5
+    assert set(timetable[0]) == {"course", "date", "session", "room"}
+
+
+def test_check_returns_the_documented_response():
+    response = open_client("clean").post("/check", json=read_api_sample("request.json"))
+    assert response.status_code == 200
+    assert response.json() == read_api_sample("response.json")
+
+
+def test_check_rejects_text_that_is_not_json():
+    headers = {"Content-Type": "application/json"}
+    response = open_client("clean").post("/check", content="not json", headers=headers)
+    assert response.status_code == 400
+    assert response.json() == {"error": "The body must be a JSON object"}
+
+
+def test_check_names_a_missing_list():
+    data = read_api_sample("request.json")
+    del data["rooms"]
+    response = open_client("clean").post("/check", json=data)
+    assert response.status_code == 400
+    assert response.json() == {"error": "Missing list: rooms"}
+
+
+def test_check_rejects_a_list_that_does_not_contain_objects():
+    data = read_api_sample("request.json")
+    data["rooms"] = ["LT-1"]
+    response = open_client("clean").post("/check", json=data)
+    assert response.status_code == 400
+    assert response.json() == {"error": "rooms must be a list of objects"}
+
+
+def test_check_lists_invalid_rows():
+    data = read_api_sample("request.json")
+    data["rooms"].append({"room": "LT-2", "capacity": "abc"})
+    response = open_client("clean").post("/check", json=data)
+    assert response.status_code == 200
+    assert response.json()["input_errors"] == ["rooms item 3: invalid capacity 'abc'"]
+
+
+def test_check_only_accepts_post():
+    response = open_client("clean").get("/check")
+    assert response.status_code == 405
+    assert response.json() == {"error": "GET is not allowed for /check"}
