@@ -17,6 +17,7 @@ registrations.csv   rooms.csv   timetable.csv
                                     corrected_timetable.csv
 
 main.py calls each module in this order.
+api.py calls the same functions and returns the results as JSON.
 timetable.pl reads the same data separately and checks it with rules.
 ```
 
@@ -51,6 +52,24 @@ The "Current choice" column matches the starter files. It can be changed.
 | What if a course appears twice in the timetable? | Keep the first and report the second as an error | |
 
 **Note on AM and PM:** with only two sessions, a student with three papers in one day must also have a clash. Any heavy day will therefore appear in both checks.
+
+## Web API
+
+Full details are in `API.md`.
+
+| Address | Returns |
+|---|---|
+| `POST /check` | All results for data sent by another program |
+| `/clashes` | Direct clashes |
+| `/room-problems` | Over-capacity and double-booked rooms |
+| `/student-load` | Heavy days and consecutive papers |
+| `/suggestions` | Suggested moves |
+| `/corrected-timetable` | The timetable after the moves |
+| `/input-errors` | Invalid rows found while loading |
+
+All addresses except `/check` use GET. To let CSV files and JSON share the same validation, keep reading a file separate from checking its rows.
+
+Current choice: `wsgiref` from the standard library, because the brief permits only the standard library and pytest. It works with plain functions, so the no-classes rule is kept.
 
 ## Algorithms
 
