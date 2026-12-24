@@ -69,7 +69,7 @@ Full details are in `API.md`.
 
 All addresses except `/check` use GET. To let CSV files and JSON share the same validation, keep reading a file separate from checking its rows.
 
-Current choice: `wsgiref` from the standard library, because the brief permits only the standard library and pytest. It works with plain functions, so the no-classes rule is kept.
+Current choice: FastAPI, because it creates a Swagger page at `/docs` where every address can be tried in a browser. The brief permits only the standard library, pytest and SWI-Prolog, so FastAPI is used only in `api.py`. The loader, checks and suggestions don't depend on it, and `api.py` uses plain functions, so the no-classes rule is kept.
 
 ## Algorithms
 
