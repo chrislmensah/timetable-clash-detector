@@ -16,11 +16,14 @@ def find_clashes(registrations, timetable):
     return clashes
 
 
+def count_enrolled(registrations):
+    """Return a Counter: course -> number of students taking it."""
+    return Counter(course for courses in registrations.values() for course in courses)
+
+
 def find_over_capacity(registrations, rooms, timetable):
     """Return (course, room, enrolled, capacity) for each paper too big for its room."""
-    enrolled = Counter(
-        course for courses in registrations.values() for course in courses
-    )
+    enrolled = count_enrolled(registrations)
     problems = []
     for course, (_, _, room) in sorted(timetable.items()):
         if enrolled[course] > rooms[room]:
