@@ -9,6 +9,7 @@ Data shapes used by the whole program:
 """
 
 import csv
+from datetime import date
 from pathlib import Path
 
 SESSIONS = ("AM", "PM")
@@ -41,12 +42,48 @@ def load_rooms(path):
     return rooms, errors
 
 
+def is_valid_date(text):
+    """Return True if text is a real date written as YYYY-MM-DD."""
+    try:
+        # comparing back rejects other ISO forms, such as 20260512
+        return date.fromisoformat(text).isoformat() == text
+    except ValueError:
+        return False
+
+
 def load_timetable(path, rooms):
     """Read timetable.csv (course, date, session, room). Return (timetable, errors).
 
     Report unknown rooms, invalid dates and invalid sessions with line numbers.
     """
-    raise NotImplementedError("Task 3")
+    timetable = {}
+    errors = []
+    name = Path(path).name
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                course = normalise_course(row["course"] or "")
+                day = (row["date"] or "").strip()
+                session = (row["session"] or "").strip().upper()
+                room = (row["room"] or "").strip()
+                problem = None
+                if course in timetable:
+                    problem = f"duplicate course '{course}'"
+                elif not is_valid_date(day):
+                    problem = f"invalid date '{day}'"
+                elif session not in SESSIONS:
+                    problem = f"invalid session '{session}'"
+                elif room not in rooms:
+                    problem = f"unknown room '{room}'"
+
+                if problem:
+                    errors.append(f"{name} line {reader.line_num}: {problem}")
+                else:
+                    timetable[course] = (day, session, room)
+    except FileNotFoundError:
+        errors.append(f"{name}: file not found")
+    return timetable, errors
 
 
 def load_registrations(path, timetable):
