@@ -71,7 +71,7 @@ If a check fails, fix the code and run both commands again. Change a test only i
 |---|---|---|---|
 | [x] | `normalise_course` | `loader.py` | |
 | [x] | `load_rooms` | `loader.py` | |
-| [ ] | `load_timetable` | `loader.py` | |
+| [x] | `load_timetable` | `loader.py` | |
 | [ ] | `load_registrations` | `loader.py` | |
 | [ ] | `find_clashes` | `checks.py` | |
 | [ ] | `find_over_capacity` and `find_double_booked` | `checks.py` | |
@@ -92,6 +92,23 @@ If a check fails, fix the code and run both commands again. Change a test only i
 | [ ] | Clear messages for every invalid input | all | |
 
 **Finished when:** both scenarios in Section F of the brief print exactly as shown.
+
+## Stage 3B: Web API (after Stage 3)
+
+The API calls the functions already written in Stages 2 and 3. It contains no checking logic of its own.
+
+| Done | Task | File | Owner |
+|---|---|---|---|
+| [ ] | Confirm with the lecturer what the API must do and whether Flask or FastAPI is allowed | | |
+| [ ] | Return one endpoint, `/clashes`, as JSON | `api.py` | |
+| [ ] | Add the other `GET` endpoints | `api.py` | |
+| [ ] | Add `POST /check` for data sent by other programs | `api.py` | |
+| [ ] | Check that `docs/API.md` matches the finished code | `API.md` | |
+| [ ] | Return clear JSON errors for unknown addresses and wrong methods | `api.py` | |
+| [ ] | Start the server from the command line | `api.py` | |
+| [ ] | Add the run command and endpoints to the README | `README.md` | |
+
+**Finished when:** `/clashes` returns the same clashes as the command-line report on `few`, and `POST /check` with `samples/api/request.json` returns `samples/api/response.json`.
 
 ## Stage 4: Prolog version (Week 4)
 
