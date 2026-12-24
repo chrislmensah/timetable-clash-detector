@@ -27,6 +27,7 @@
             "room": "LT-1"
         }
     ],
+    "unplaced": [],
     "corrected_timetable": [
         {
             "course": "CSM251",
