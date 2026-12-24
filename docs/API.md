@@ -1,6 +1,6 @@
 # API Documentation
 
-**Status: planned design.** Nothing here works until Stage 3B is finished. Update this file if the code ends up different.
+**Status: working.** Every address below is covered by `tests/test_api.py`.
 
 The API lets another program, such as an exams system or student portal, send a draft timetable and receive the problems and suggested fixes as JSON.
 
@@ -23,6 +23,7 @@ Base address: `http://127.0.0.1:8000`. The folder supplies the data for the `GET
 | GET | `/room-problems` | Over-capacity and double-booked rooms |
 | GET | `/student-load` | Heavy days and consecutive papers |
 | GET | `/suggestions` | Suggested moves |
+| GET | `/unplaced` | Courses that still have a problem because no slot works |
 | GET | `/corrected-timetable` | The timetable after the moves |
 | GET | `/input-errors` | Invalid rows found while loading |
 
@@ -74,6 +75,7 @@ Status `200`. This is `samples/api/response.json`:
   "suggestions": [
     {"course": "CSM251", "date": "2026-05-12", "session": "PM", "room": "LT-1"}
   ],
+  "unplaced": [],
   "corrected_timetable": [
     {"course": "CSM251", "date": "2026-05-12", "session": "PM", "room": "LT-1"},
     {"course": "MATH221", "date": "2026-05-12", "session": "AM", "room": "SCB-1"}
@@ -94,6 +96,7 @@ Moving CSM251 is enough to remove the clash, so there is one suggestion.
 | `student_load.heavy_days` | `student`, `date`, `courses` |
 | `student_load.consecutive` | `student`, `date`, `am_course`, `pm_course` |
 | `suggestions` | `course` and its new `date`, `session` and `room` |
+| `unplaced` | A course code, such as `CSM251` |
 | `corrected_timetable` | `course`, `date`, `session`, `room` |
 
 An empty list means no problem of that type was found. The problems listed are those in the timetable as it was sent, before any suggested move.
@@ -109,7 +112,7 @@ Every error returns JSON in this form:
 | Status | Meaning |
 |---|---|
 | 200 | The check ran, even if it found problems or skipped invalid rows |
-| 400 | The body isn't valid JSON, or a required list is missing |
+| 400 | The body isn't valid JSON, a required list is missing, or a list contains something other than objects |
 | 404 | The address doesn't exist |
 | 405 | The address exists but doesn't accept that method |
 
