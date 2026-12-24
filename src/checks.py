@@ -1,9 +1,18 @@
 """The constraint checks. Each function takes loaded data and returns a list."""
 
+from itertools import combinations
+
 
 def find_clashes(registrations, timetable):
     """Return (student, course1, course2, date, session) for each direct clash."""
-    raise NotImplementedError
+    clashes = []
+    for student in sorted(registrations):
+        # sorted so each pair is always reported in the same order
+        for first, second in combinations(sorted(registrations[student]), 2):
+            day, session, _ = timetable[first]
+            if timetable[second][:2] == (day, session):
+                clashes.append((student, first, second, day, session))
+    return clashes
 
 
 def find_over_capacity(registrations, rooms, timetable):
