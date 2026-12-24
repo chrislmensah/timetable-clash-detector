@@ -45,9 +45,9 @@ The "Current choice" column matches the starter files. It can be changed.
 | Which sessions exist? | AM and PM | |
 | What is consecutive? | AM then PM on the same day; PM then next morning does not count | |
 | How is over capacity counted? | Per paper, even if two papers share a room | |
-| Which slots can a paper move to? | Not yet decided: dates already in the timetable, or a fixed exam period | |
+| Which slots can a paper move to? | AM or PM on any date already in the timetable | |
 | What is tried first when a room is too small? | Another room in the same slot, as in Scenario 2 | |
-| What if no slot works? | Not yet decided | |
+| What if no slot works? | Leave the paper where it is and report it as unplaced | |
 | What happens to a row with an error? | Report it, skip it and continue | |
 | What if a course appears twice in the timetable? | Keep the first and report the second as an error | |
 
