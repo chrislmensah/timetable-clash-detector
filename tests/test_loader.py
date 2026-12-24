@@ -1,9 +1,11 @@
 """Tests for loader.py. The first test is an example."""
 
 from loader import (
+    check_registrations,
     check_rooms,
     check_timetable,
     label_items,
+    load_registrations,
     load_rooms,
     load_timetable,
     normalise_course,
@@ -126,3 +128,50 @@ def test_timetable_from_json_uses_the_same_rules():
     timetable, errors = check_timetable(label_items("timetable", items), ROOMS)
     assert timetable == {"CSM251": ("2026-05-12", "AM", "LT-1")}
     assert errors == ["timetable item 2: unknown room 'LT-9'"]
+
+
+TIMETABLE = {
+    "CSM251": ("2026-05-12", "AM", "LT-1"),
+    "MATH221": ("2026-05-13", "PM", "LT-2"),
+}
+REGISTRATIONS_HEADER = "student,course\n"
+
+
+def test_valid_registrations_group_courses_by_student(tmp_path):
+    rows = "10432,CSM251\n10432,math 221\n10433,CSM251\n"
+    path = write_csv(tmp_path, "registrations.csv", REGISTRATIONS_HEADER + rows)
+    registrations, errors = load_registrations(path, TIMETABLE)
+    assert registrations == {"10432": {"CSM251", "MATH221"}, "10433": {"CSM251"}}
+    assert errors == []
+
+
+def test_unknown_course_is_reported(tmp_path):
+    rows = "10432,CSM251\n10433,CSM999\n"
+    path = write_csv(tmp_path, "registrations.csv", REGISTRATIONS_HEADER + rows)
+    registrations, errors = load_registrations(path, TIMETABLE)
+    assert registrations == {"10432": {"CSM251"}}
+    assert errors == ["registrations.csv line 3: unknown course 'CSM999'"]
+
+
+def test_repeated_registration_is_counted_once(tmp_path):
+    rows = "10432,CSM251\n10432,CSM251\n"
+    path = write_csv(tmp_path, "registrations.csv", REGISTRATIONS_HEADER + rows)
+    registrations, errors = load_registrations(path, TIMETABLE)
+    assert registrations == {"10432": {"CSM251"}}
+    assert errors == []
+
+
+def test_blank_student_is_reported(tmp_path):
+    rows = ",CSM251\n"
+    path = write_csv(tmp_path, "registrations.csv", REGISTRATIONS_HEADER + rows)
+    registrations, errors = load_registrations(path, TIMETABLE)
+    assert registrations == {}
+    assert errors == ["registrations.csv line 2: missing student"]
+
+
+def test_registrations_from_json_use_the_same_rules():
+    items = [{"student": 10432, "course": "CSM251"}, {"student": "10433", "course": "X1"}]
+    rows = label_items("registrations", items)
+    registrations, errors = check_registrations(rows, TIMETABLE)
+    assert registrations == {"10432": {"CSM251"}}
+    assert errors == ["registrations item 2: unknown course 'X1'"]
