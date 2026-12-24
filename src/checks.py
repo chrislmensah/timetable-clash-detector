@@ -1,5 +1,6 @@
 """The constraint checks. Each function takes loaded data and returns a list."""
 
+from collections import Counter
 from itertools import combinations
 
 
@@ -17,12 +18,26 @@ def find_clashes(registrations, timetable):
 
 def find_over_capacity(registrations, rooms, timetable):
     """Return (course, room, enrolled, capacity) for each paper too big for its room."""
-    raise NotImplementedError
+    enrolled = Counter(
+        course for courses in registrations.values() for course in courses
+    )
+    problems = []
+    for course, (_, _, room) in sorted(timetable.items()):
+        if enrolled[course] > rooms[room]:
+            problems.append((course, room, enrolled[course], rooms[room]))
+    return problems
 
 
 def find_double_booked(timetable):
     """Return (room, date, session, courses) for each room holding two or more papers."""
-    raise NotImplementedError
+    bookings = {}
+    for course, (day, session, room) in sorted(timetable.items()):
+        bookings.setdefault((room, day, session), []).append(course)
+    return [
+        (*booking, courses)
+        for booking, courses in sorted(bookings.items())
+        if len(courses) > 1
+    ]
 
 
 def find_heavy_days(registrations, timetable):
