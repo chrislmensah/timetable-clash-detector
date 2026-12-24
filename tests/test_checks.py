@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from checks import find_clashes
+from checks import find_clashes, find_double_booked, find_over_capacity
 from loader import load_registrations, load_rooms, load_timetable
 
 SAMPLES = Path(__file__).parent.parent / "samples"
@@ -57,3 +57,47 @@ def test_three_papers_in_the_same_slot_give_three_pairs():
 def test_sample_clash_counts(name, expected):
     registrations, _, timetable = load_sample(name)
     assert len(find_clashes(registrations, timetable)) == expected
+
+
+def register(count, course):
+    """Return registrations for a number of students who all take one course."""
+    return {str(10000 + i): {course} for i in range(count)}
+
+
+def test_full_room_is_not_over_capacity():
+    timetable = {"CSM281": ("2026-05-12", "AM", "LT-2")}
+    problems = find_over_capacity(register(150, "CSM281"), {"LT-2": 150}, timetable)
+    assert problems == []
+
+
+def test_too_many_students_for_the_room_is_reported():
+    timetable = {"CSM281": ("2026-05-12", "AM", "LT-2")}
+    problems = find_over_capacity(register(180, "CSM281"), {"LT-2": 150}, timetable)
+    assert problems == [("CSM281", "LT-2", 180, 150)]
+
+
+def test_two_papers_in_one_room_and_slot_are_double_booked():
+    timetable = {
+        "MATH221": ("2026-05-12", "AM", "LT-1"),
+        "CSM251": ("2026-05-12", "AM", "LT-1"),
+    }
+    assert find_double_booked(timetable) == [
+        ("LT-1", "2026-05-12", "AM", ["CSM251", "MATH221"])
+    ]
+
+
+def test_same_room_in_another_session_is_not_double_booked():
+    timetable = {
+        "CSM251": ("2026-05-12", "AM", "LT-1"),
+        "MATH221": ("2026-05-12", "PM", "LT-1"),
+    }
+    assert find_double_booked(timetable) == []
+
+
+@pytest.mark.parametrize(
+    "name, over_capacity, double_booked", [("clean", 0, 0), ("few", 1, 0), ("many", 4, 3)]
+)
+def test_sample_room_counts(name, over_capacity, double_booked):
+    registrations, rooms, timetable = load_sample(name)
+    assert len(find_over_capacity(registrations, rooms, timetable)) == over_capacity
+    assert len(find_double_booked(timetable)) == double_booked
