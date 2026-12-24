@@ -1,7 +1,7 @@
 """The constraint checks. Each function takes loaded data and returns a list."""
 
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, permutations
 
 
 def find_clashes(registrations, timetable):
@@ -42,9 +42,24 @@ def find_double_booked(timetable):
 
 def find_heavy_days(registrations, timetable):
     """Return (student, date, courses) for students with more than two papers in a day."""
-    raise NotImplementedError
+    heavy_days = []
+    for student in sorted(registrations):
+        days = {}
+        for course in sorted(registrations[student]):
+            days.setdefault(timetable[course][0], []).append(course)
+        for day, courses in sorted(days.items()):
+            if len(courses) > 2:
+                heavy_days.append((student, day, courses))
+    return heavy_days
 
 
 def find_consecutive(registrations, timetable):
     """Return (student, date, am_course, pm_course) for back-to-back papers."""
-    raise NotImplementedError
+    pairs = []
+    for student in sorted(registrations):
+        # permutations tries both orders, so either course can be the morning paper
+        for first, second in permutations(sorted(registrations[student]), 2):
+            day, session, _ = timetable[first]
+            if session == "AM" and timetable[second][:2] == (day, "PM"):
+                pairs.append((student, day, first, second))
+    return pairs
