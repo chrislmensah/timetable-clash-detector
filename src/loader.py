@@ -104,9 +104,27 @@ def load_timetable(path, rooms):
     return timetable, file_errors + errors
 
 
+def check_registrations(rows, timetable):
+    """Check (label, row) pairs against the timetable. Return (registrations, errors)."""
+    registrations = {}
+    errors = []
+    for label, row in rows:
+        student = get_text(row, "student")
+        course = normalise_course(get_text(row, "course"))
+        if not student:
+            errors.append(f"{label}: missing student")
+        elif course not in timetable:
+            errors.append(f"{label}: unknown course '{course}'")
+        else:
+            registrations.setdefault(student, set()).add(course)
+    return registrations, errors
+
+
 def load_registrations(path, timetable):
     """Read registrations.csv (student, course). Return (registrations, errors).
 
     Report courses that are not in the timetable with line numbers.
     """
-    raise NotImplementedError("Task 4")
+    rows, file_errors = read_rows(path)
+    registrations, errors = check_registrations(rows, timetable)
+    return registrations, file_errors + errors
