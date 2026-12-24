@@ -1,6 +1,6 @@
 """Tests for loader.py. The first test is an example."""
 
-from loader import load_rooms, normalise_course
+from loader import load_rooms, load_timetable, normalise_course
 
 
 def test_course_code_loses_spaces_and_becomes_upper_case():
@@ -43,3 +43,56 @@ def test_missing_rooms_file_gives_a_clear_message(tmp_path):
     rooms, errors = load_rooms(tmp_path / "rooms.csv")
     assert rooms == {}
     assert errors == ["rooms.csv: file not found"]
+
+
+ROOMS = {"LT-1": 100, "LT-2": 150}
+TIMETABLE_HEADER = "course,date,session,room\n"
+
+
+def test_valid_timetable_loads_without_errors(tmp_path):
+    rows = "csm 251,2026-05-12,AM,LT-1\nMATH221,2026-05-13,PM,LT-2\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    timetable, errors = load_timetable(path, ROOMS)
+    assert timetable == {
+        "CSM251": ("2026-05-12", "AM", "LT-1"),
+        "MATH221": ("2026-05-13", "PM", "LT-2"),
+    }
+    assert errors == []
+
+
+def test_unknown_room_is_reported(tmp_path):
+    rows = "CSM251,2026-05-12,AM,LT-9\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    timetable, errors = load_timetable(path, ROOMS)
+    assert timetable == {}
+    assert errors == ["timetable.csv line 2: unknown room 'LT-9'"]
+
+
+def test_impossible_date_is_reported(tmp_path):
+    rows = "CSM251,2026-02-30,AM,LT-1\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    timetable, errors = load_timetable(path, ROOMS)
+    assert timetable == {}
+    assert errors == ["timetable.csv line 2: invalid date '2026-02-30'"]
+
+
+def test_unknown_session_is_reported(tmp_path):
+    rows = "CSM251,2026-05-12,NIGHT,LT-1\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    timetable, errors = load_timetable(path, ROOMS)
+    assert timetable == {}
+    assert errors == ["timetable.csv line 2: invalid session 'NIGHT'"]
+
+
+def test_repeated_course_keeps_the_first_and_reports_the_second(tmp_path):
+    rows = "CSM251,2026-05-12,AM,LT-1\nCSM251,2026-05-13,PM,LT-2\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    timetable, errors = load_timetable(path, ROOMS)
+    assert timetable == {"CSM251": ("2026-05-12", "AM", "LT-1")}
+    assert errors == ["timetable.csv line 3: duplicate course 'CSM251'"]
+
+
+def test_missing_timetable_file_gives_a_clear_message(tmp_path):
+    timetable, errors = load_timetable(tmp_path / "timetable.csv", ROOMS)
+    assert timetable == {}
+    assert errors == ["timetable.csv: file not found"]
