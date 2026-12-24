@@ -35,7 +35,7 @@ Finish each stage before starting the next. Write the owner's name beside each t
 
    ```
    git add .
-   git commit -m "Add load_rooms with tests"
+   git commit -m "feat: add load_rooms with tests"
    git push
    ```
 
