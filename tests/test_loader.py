@@ -1,6 +1,13 @@
 """Tests for loader.py. The first test is an example."""
 
-from loader import load_rooms, load_timetable, normalise_course
+from loader import (
+    check_rooms,
+    check_timetable,
+    label_items,
+    load_rooms,
+    load_timetable,
+    normalise_course,
+)
 
 
 def test_course_code_loses_spaces_and_becomes_upper_case():
@@ -96,3 +103,26 @@ def test_missing_timetable_file_gives_a_clear_message(tmp_path):
     timetable, errors = load_timetable(tmp_path / "timetable.csv", ROOMS)
     assert timetable == {}
     assert errors == ["timetable.csv: file not found"]
+
+
+def test_rooms_from_json_use_item_numbers_in_errors():
+    items = [{"room": "LT-1", "capacity": 100}, {"room": "LT-2", "capacity": "abc"}]
+    rooms, errors = check_rooms(label_items("rooms", items))
+    assert rooms == {"LT-1": 100}
+    assert errors == ["rooms item 2: invalid capacity 'abc'"]
+
+
+def test_room_from_json_without_capacity_is_reported():
+    rooms, errors = check_rooms(label_items("rooms", [{"room": "LT-1"}]))
+    assert rooms == {}
+    assert errors == ["rooms item 1: invalid capacity ''"]
+
+
+def test_timetable_from_json_uses_the_same_rules():
+    items = [
+        {"course": "csm 251", "date": "2026-05-12", "session": "AM", "room": "LT-1"},
+        {"course": "MATH221", "date": "2026-05-12", "session": "AM", "room": "LT-9"},
+    ]
+    timetable, errors = check_timetable(label_items("timetable", items), ROOMS)
+    assert timetable == {"CSM251": ("2026-05-12", "AM", "LT-1")}
+    assert errors == ["timetable item 2: unknown room 'LT-9'"]
