@@ -1,6 +1,6 @@
 # Test Plan
 
-The brief asks for at least 25 pytest tests. This plan lists 40 cases, which leaves room for a few to be dropped. Tick each one when it passes.
+The brief asks for at least 25 pytest tests. This plan lists 51 cases, which leaves room for a few to be dropped. Tick each one when it passes.
 
 ## Expected counts for the sample datasets
 
@@ -24,10 +24,10 @@ These depend on the current choices in `DESIGN_NOTE.md`. A clash is one pair of 
 | 4 | Capacity `abc` | Error with line number | [x] |
 | 5 | Capacity `-5` | Error with line number | [x] |
 | 6 | File does not exist | Clear message, no stack trace | [x] |
-| 7 | Valid timetable | Correct dictionary, no errors | [ ] |
-| 8 | Unknown room | Error with line number | [ ] |
-| 9 | Date `2026-02-30` | Error with line number | [ ] |
-| 10 | Session `NIGHT` | Error with line number | [ ] |
+| 7 | Valid timetable | Correct dictionary, no errors | [x] |
+| 8 | Unknown room | Error with line number | [x] |
+| 9 | Date `2026-02-30` | Error with line number | [x] |
+| 10 | Session `NIGHT` | Error with line number | [x] |
 | 11 | Valid registrations | Each student has the right courses | [ ] |
 | 12 | Unknown course | Error with line number | [ ] |
 | 13 | Same registration twice | Counted once | [ ] |
@@ -77,7 +77,23 @@ These depend on the current choices in `DESIGN_NOTE.md`. A clash is one pair of 
 
 | No. | Case | Expected | Done |
 |---|---|---|---|
-| 40 | Same course twice in `timetable.csv` | Error with line number for the second row; the first is kept | [ ] |
+| 40 | Same course twice in `timetable.csv` | Error with line number for the second row; the first is kept | [x] |
+
+## Web API
+
+| No. | Case | Expected | Done |
+|---|---|---|---|
+| 41 | `GET /clashes` on `few` | Status 200, one clash | [ ] |
+| 42 | `GET /clashes` on `clean` | Status 200, empty list | [ ] |
+| 43 | Any valid endpoint | Content type is `application/json` | [ ] |
+| 44 | `GET /suggestions` on `few` | Includes CSM281 to Great Hall | [ ] |
+| 45 | Unknown address | Status 404 with a JSON message | [ ] |
+| 46 | `POST /clashes` | Status 405 with a JSON message | [ ] |
+| 47 | `POST /check` with `samples/api/request.json` | Matches `samples/api/response.json` | [ ] |
+| 48 | `POST /check` with text that isn't JSON | Status 400 with a JSON message | [ ] |
+| 49 | `POST /check` without `rooms` | Status 400, message names the missing list | [ ] |
+| 50 | `POST /check` with capacity `abc` | Status 200, listed in `input_errors` | [ ] |
+| 51 | `GET /check` | Status 405 with a JSON message | [ ] |
 
 ## Recording results
 
