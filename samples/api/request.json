@@ -1,0 +1,36 @@
+{
+    "rooms": [
+        {
+            "room": "LT-1",
+            "capacity": 100
+        },
+        {
+            "room": "SCB-1",
+            "capacity": 60
+        }
+    ],
+    "timetable": [
+        {
+            "course": "CSM251",
+            "date": "2026-05-12",
+            "session": "AM",
+            "room": "LT-1"
+        },
+        {
+            "course": "MATH221",
+            "date": "2026-05-12",
+            "session": "AM",
+            "room": "SCB-1"
+        }
+    ],
+    "registrations": [
+        {
+            "student": "10432",
+            "course": "CSM251"
+        },
+        {
+            "student": "10432",
+            "course": "MATH221"
+        }
+    ]
+}

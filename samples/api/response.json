@@ -1,0 +1,44 @@
+{
+    "input_errors": [],
+    "clashes": [
+        {
+            "student": "10432",
+            "courses": [
+                "CSM251",
+                "MATH221"
+            ],
+            "date": "2026-05-12",
+            "session": "AM"
+        }
+    ],
+    "room_problems": {
+        "over_capacity": [],
+        "double_booked": []
+    },
+    "student_load": {
+        "heavy_days": [],
+        "consecutive": []
+    },
+    "suggestions": [
+        {
+            "course": "CSM251",
+            "date": "2026-05-12",
+            "session": "PM",
+            "room": "LT-1"
+        }
+    ],
+    "corrected_timetable": [
+        {
+            "course": "CSM251",
+            "date": "2026-05-12",
+            "session": "PM",
+            "room": "LT-1"
+        },
+        {
+            "course": "MATH221",
+            "date": "2026-05-12",
+            "session": "AM",
+            "room": "SCB-1"
+        }
+    ]
+}
