@@ -1,11 +1,11 @@
-"""Read and validate the three CSV files.
+"""Read and validate the registrations, rooms and timetable, from CSV or JSON.
 
 Data shapes used by the whole program:
     registrations : dict  student -> set of courses   {"10432": {"CSM251", "MATH221"}}
     rooms         : dict  room -> capacity            {"LT-2": 150}
     timetable     : dict  course -> (date, session, room)
                           {"CSM251": ("2026-05-12", "AM", "LT-1")}
-    errors        : list of messages, each naming the file and line number
+    errors        : list of messages, each naming the file and line, or the JSON item
 """
 
 import csv
@@ -20,26 +20,47 @@ def normalise_course(code):
     return "".join(code.split()).upper()
 
 
-def load_rooms(path):
-    """Read rooms.csv (room, capacity). Return (rooms, errors)."""
-    rooms = {}
-    errors = []
+def read_rows(path):
+    """Read a CSV file. Return (rows, errors), where rows are (label, row) pairs."""
     name = Path(path).name
     try:
         # utf-8-sig also accepts files saved by Excel, which start with a hidden mark
         with open(path, newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
-            for row in reader:
-                capacity = (row["capacity"] or "").strip()
-                if capacity.isdecimal() and int(capacity) > 0:
-                    rooms[row["room"].strip()] = int(capacity)
-                else:
-                    errors.append(
-                        f"{name} line {reader.line_num}: invalid capacity '{capacity}'"
-                    )
+            return [(f"{name} line {reader.line_num}", row) for row in reader], []
     except FileNotFoundError:
-        errors.append(f"{name}: file not found")
+        return [], [f"{name}: file not found"]
+
+
+def label_items(name, items):
+    """Pair each JSON item with its position: ("rooms item 1", {...})."""
+    return [(f"{name} item {i}", item) for i, item in enumerate(items, start=1)]
+
+
+def get_text(row, field):
+    """Return a field as text without outer spaces, or '' if it is missing."""
+    value = row.get(field)
+    return "" if value is None else str(value).strip()
+
+
+def check_rooms(rows):
+    """Check (label, row) pairs. Return (rooms, errors)."""
+    rooms = {}
+    errors = []
+    for label, row in rows:
+        capacity = get_text(row, "capacity")
+        if capacity.isdecimal() and int(capacity) > 0:
+            rooms[get_text(row, "room")] = int(capacity)
+        else:
+            errors.append(f"{label}: invalid capacity '{capacity}'")
     return rooms, errors
+
+
+def load_rooms(path):
+    """Read rooms.csv (room, capacity). Return (rooms, errors)."""
+    rows, file_errors = read_rows(path)
+    rooms, errors = check_rooms(rows)
+    return rooms, file_errors + errors
 
 
 def is_valid_date(text):
@@ -51,39 +72,36 @@ def is_valid_date(text):
         return False
 
 
+def check_timetable(rows, rooms):
+    """Check (label, row) pairs against the known rooms. Return (timetable, errors)."""
+    timetable = {}
+    errors = []
+    for label, row in rows:
+        course = normalise_course(get_text(row, "course"))
+        day = get_text(row, "date")
+        session = get_text(row, "session").upper()
+        room = get_text(row, "room")
+        if course in timetable:
+            errors.append(f"{label}: duplicate course '{course}'")
+        elif not is_valid_date(day):
+            errors.append(f"{label}: invalid date '{day}'")
+        elif session not in SESSIONS:
+            errors.append(f"{label}: invalid session '{session}'")
+        elif room not in rooms:
+            errors.append(f"{label}: unknown room '{room}'")
+        else:
+            timetable[course] = (day, session, room)
+    return timetable, errors
+
+
 def load_timetable(path, rooms):
     """Read timetable.csv (course, date, session, room). Return (timetable, errors).
 
     Report unknown rooms, invalid dates and invalid sessions with line numbers.
     """
-    timetable = {}
-    errors = []
-    name = Path(path).name
-    try:
-        with open(path, newline="", encoding="utf-8-sig") as file:
-            reader = csv.DictReader(file)
-            for row in reader:
-                course = normalise_course(row["course"] or "")
-                day = (row["date"] or "").strip()
-                session = (row["session"] or "").strip().upper()
-                room = (row["room"] or "").strip()
-                problem = None
-                if course in timetable:
-                    problem = f"duplicate course '{course}'"
-                elif not is_valid_date(day):
-                    problem = f"invalid date '{day}'"
-                elif session not in SESSIONS:
-                    problem = f"invalid session '{session}'"
-                elif room not in rooms:
-                    problem = f"unknown room '{room}'"
-
-                if problem:
-                    errors.append(f"{name} line {reader.line_num}: {problem}")
-                else:
-                    timetable[course] = (day, session, room)
-    except FileNotFoundError:
-        errors.append(f"{name}: file not found")
-    return timetable, errors
+    rows, file_errors = read_rows(path)
+    timetable, errors = check_timetable(rows, rooms)
+    return timetable, file_errors + errors
 
 
 def load_registrations(path, timetable):
