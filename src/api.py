@@ -2,9 +2,11 @@
 
 import sys
 from pathlib import Path
+from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
@@ -15,7 +17,29 @@ from checks import (
     find_heavy_days,
     find_over_capacity,
 )
-from loader import load_registrations, load_rooms, load_timetable
+from loader import (
+    check_registrations,
+    check_rooms,
+    check_timetable,
+    label_items,
+    load_registrations,
+    load_rooms,
+    load_timetable,
+)
+from suggest import suggest_moves
+
+# shown on the Swagger page, ready to try
+EXAMPLE = {
+    "rooms": [{"room": "LT-1", "capacity": 100}, {"room": "SCB-1", "capacity": 60}],
+    "timetable": [
+        {"course": "CSM251", "date": "2026-05-12", "session": "AM", "room": "LT-1"},
+        {"course": "MATH221", "date": "2026-05-12", "session": "AM", "room": "SCB-1"},
+    ],
+    "registrations": [
+        {"student": "10432", "course": "CSM251"},
+        {"student": "10432", "course": "MATH221"},
+    ],
+}
 
 
 def clashes_to_json(clashes):
@@ -57,8 +81,63 @@ def student_load_to_json(registrations, timetable):
     }
 
 
+def build_results(registrations, rooms, timetable, input_errors):
+    """Run every check and suggestion. Return the full response as a dictionary."""
+    moves, unplaced, corrected = suggest_moves(registrations, rooms, timetable)
+    placement = ("course", "date", "session", "room")
+    return {
+        "input_errors": input_errors,
+        "clashes": clashes_to_json(find_clashes(registrations, timetable)),
+        "room_problems": room_problems_to_json(registrations, rooms, timetable),
+        "student_load": student_load_to_json(registrations, timetable),
+        "suggestions": name_fields(placement, moves),
+        "unplaced": unplaced,
+        "corrected_timetable": name_fields(
+            placement, [(course, *place) for course, place in sorted(corrected.items())]
+        ),
+    }
+
+
+def results_from_folder(folder):
+    """Load the three CSV files in a folder and return the full results."""
+    folder = Path(folder)
+    rooms, room_errors = load_rooms(folder / "rooms.csv")
+    timetable, timetable_errors = load_timetable(folder / "timetable.csv", rooms)
+    registrations, registration_errors = load_registrations(
+        folder / "registrations.csv", timetable
+    )
+    errors = room_errors + timetable_errors + registration_errors
+    return build_results(registrations, rooms, timetable, errors)
+
+
+def get_rows(data, name):
+    """Return one list from the request as labelled rows, or stop with a 400 error."""
+    if name not in data:
+        raise HTTPException(400, f"Missing list: {name}")
+    items = data[name]
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        raise HTTPException(400, f"{name} must be a list of objects")
+    return label_items(name, items)
+
+
+def results_from_json(data):
+    """Check the data sent by another program and return the full results."""
+    rooms, room_errors = check_rooms(get_rows(data, "rooms"))
+    timetable, timetable_errors = check_timetable(get_rows(data, "timetable"), rooms)
+    registrations, registration_errors = check_registrations(
+        get_rows(data, "registrations"), timetable
+    )
+    errors = room_errors + timetable_errors + registration_errors
+    return build_results(registrations, rooms, timetable, errors)
+
+
+def send_body_error(request, error):
+    """Return a 400 when the request body is not a JSON object."""
+    return JSONResponse({"error": "The body must be a JSON object"}, 400)
+
+
 def send_error(request, error):
-    """Return a 404 or 405 as {"error": message}."""
+    """Return any other error as {"error": message}."""
     messages = {
         404: f"Unknown address: {request.url.path}",
         405: f"{request.method} is not allowed for {request.url.path}",
@@ -69,41 +148,55 @@ def send_error(request, error):
 
 def create_app(folder):
     """Return the web app, serving the results for one dataset folder."""
-    folder = Path(folder)
-    rooms, room_errors = load_rooms(folder / "rooms.csv")
-    timetable, timetable_errors = load_timetable(folder / "timetable.csv", rooms)
-    registrations, registration_errors = load_registrations(
-        folder / "registrations.csv", timetable
-    )
-    input_errors = room_errors + timetable_errors + registration_errors
-
+    results = results_from_folder(folder)
     app = FastAPI(title="Examination Timetable Clash Detector")
     app.add_exception_handler(HTTPException, send_error)
+    app.add_exception_handler(RequestValidationError, send_body_error)
 
     @app.get("/", include_in_schema=False)
     def open_swagger():
         """Send visitors from the home address to the Swagger page."""
         return RedirectResponse("/docs")
 
+    @app.post("/check", responses={"4XX": {"description": "Invalid request"}})
+    def check_data(data: Annotated[dict, Body(examples=[EXAMPLE])]):
+        """Check a timetable sent by another program and return all the results."""
+        return results_from_json(data)
+
     @app.get("/clashes")
     def get_clashes():
         """List every student who has two papers in the same session."""
-        return clashes_to_json(find_clashes(registrations, timetable))
+        return results["clashes"]
 
     @app.get("/room-problems")
     def get_room_problems():
         """List papers too big for their room and rooms booked twice."""
-        return room_problems_to_json(registrations, rooms, timetable)
+        return results["room_problems"]
 
     @app.get("/student-load")
     def get_student_load():
         """List students with over two papers in a day, or papers back to back."""
-        return student_load_to_json(registrations, timetable)
+        return results["student_load"]
+
+    @app.get("/suggestions")
+    def get_suggestions():
+        """List the suggested moves."""
+        return results["suggestions"]
+
+    @app.get("/unplaced")
+    def get_unplaced():
+        """List courses that still have a problem because no slot works."""
+        return results["unplaced"]
+
+    @app.get("/corrected-timetable")
+    def get_corrected_timetable():
+        """Return the timetable after the suggested moves."""
+        return results["corrected_timetable"]
 
     @app.get("/input-errors")
     def get_input_errors():
         """List the invalid rows that were skipped while loading."""
-        return input_errors
+        return results["input_errors"]
 
     return app
 
