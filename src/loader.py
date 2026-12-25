@@ -20,16 +20,24 @@ def normalise_course(code):
     return "".join(code.split()).upper()
 
 
-def read_rows(path):
-    """Read a CSV file. Return (rows, errors), where rows are (label, row) pairs."""
+def read_rows(path, columns):
+    """Read a CSV file that must have the given columns.
+
+    Return (rows, errors), where rows are (label, row) pairs.
+    """
     name = Path(path).name
     try:
         # utf-8-sig also accepts files saved by Excel, which start with a hidden mark
         with open(path, newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
+            missing = [c for c in columns if c not in (reader.fieldnames or [])]
+            if missing:
+                return [], [f"{name}: missing column: {', '.join(missing)}"]
             return [(f"{name} line {reader.line_num}", row) for row in reader], []
     except FileNotFoundError:
         return [], [f"{name}: file not found"]
+    except UnicodeDecodeError:
+        return [], [f"{name}: not saved as UTF-8"]
 
 
 def label_items(name, items):
@@ -48,17 +56,22 @@ def check_rooms(rows):
     rooms = {}
     errors = []
     for label, row in rows:
+        room = get_text(row, "room")
         capacity = get_text(row, "capacity")
-        if capacity.isdecimal() and int(capacity) > 0:
-            rooms[get_text(row, "room")] = int(capacity)
-        else:
+        if not room:
+            errors.append(f"{label}: missing room")
+        elif room in rooms:
+            errors.append(f"{label}: duplicate room '{room}'")
+        elif not capacity.isdecimal() or int(capacity) == 0:
             errors.append(f"{label}: invalid capacity '{capacity}'")
+        else:
+            rooms[room] = int(capacity)
     return rooms, errors
 
 
 def load_rooms(path):
     """Read rooms.csv (room, capacity). Return (rooms, errors)."""
-    rows, file_errors = read_rows(path)
+    rows, file_errors = read_rows(path, ("room", "capacity"))
     rooms, errors = check_rooms(rows)
     return rooms, file_errors + errors
 
@@ -81,7 +94,9 @@ def check_timetable(rows, rooms):
         day = get_text(row, "date")
         session = get_text(row, "session").upper()
         room = get_text(row, "room")
-        if course in timetable:
+        if not course:
+            errors.append(f"{label}: missing course")
+        elif course in timetable:
             errors.append(f"{label}: duplicate course '{course}'")
         elif not is_valid_date(day):
             errors.append(f"{label}: invalid date '{day}'")
@@ -99,7 +114,7 @@ def load_timetable(path, rooms):
 
     Report unknown rooms, invalid dates and invalid sessions with line numbers.
     """
-    rows, file_errors = read_rows(path)
+    rows, file_errors = read_rows(path, ("course", "date", "session", "room"))
     timetable, errors = check_timetable(rows, rooms)
     return timetable, file_errors + errors
 
@@ -125,6 +140,6 @@ def load_registrations(path, timetable):
 
     Report courses that are not in the timetable with line numbers.
     """
-    rows, file_errors = read_rows(path)
+    rows, file_errors = read_rows(path, ("student", "course"))
     registrations, errors = check_registrations(rows, timetable)
     return registrations, file_errors + errors
