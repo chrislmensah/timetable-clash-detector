@@ -60,14 +60,16 @@ Full details are in `API.md`.
 | Address | Returns |
 |---|---|
 | `POST /check` | All results for data sent by another program |
+| `POST /upload` | All results for three uploaded CSV files |
 | `/clashes` | Direct clashes |
 | `/room-problems` | Over-capacity and double-booked rooms |
 | `/student-load` | Heavy days and consecutive papers |
 | `/suggestions` | Suggested moves |
+| `/unplaced` | Courses with no valid slot |
 | `/corrected-timetable` | The timetable after the moves |
 | `/input-errors` | Invalid rows found while loading |
 
-All addresses except `/check` use GET. To let CSV files and JSON share the same validation, keep reading a file separate from checking its rows.
+All addresses except `/check` and `/upload` use GET. To let CSV files and JSON share the same validation, keep reading a file separate from checking its rows.
 
 Current choice: FastAPI, because it creates a Swagger page at `/docs` where every address can be tried in a browser. The brief permits only the standard library, pytest and SWI-Prolog, so FastAPI is used only in `api.py`. The loader, checks and suggestions don't depend on it, and `api.py` uses plain functions, so the no-classes rule is kept.
 
