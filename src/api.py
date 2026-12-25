@@ -11,23 +11,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
-from checks import (
-    find_clashes,
-    find_consecutive,
-    find_double_booked,
-    find_heavy_days,
-    find_over_capacity,
-)
-from loader import (
-    check_registrations,
-    check_rooms,
-    check_timetable,
-    label_items,
-    load_registrations,
-    load_rooms,
-    load_timetable,
-)
-from suggest import suggest_moves
+from loader import check_registrations, check_rooms, check_timetable, label_items
+from main import analyse, analyse_data
 
 # shown on the Swagger page, ready to try
 EXAMPLE = {
@@ -43,72 +28,41 @@ EXAMPLE = {
 }
 
 
-def clashes_to_json(clashes):
-    """Return the clashes as a list of dictionaries, ready to send as JSON."""
-    return [
-        {"student": student, "courses": [first, second], "date": day, "session": session}
-        for student, first, second, day, session in clashes
-    ]
-
-
 def name_fields(fields, rows):
     """Turn each row into a dictionary, using the given field names."""
     return [dict(zip(fields, row)) for row in rows]
 
 
-def room_problems_to_json(registrations, rooms, timetable):
-    """Return the over-capacity and double-booked rooms, ready to send as JSON."""
-    return {
-        "over_capacity": name_fields(
-            ("course", "room", "enrolled", "capacity"),
-            find_over_capacity(registrations, rooms, timetable),
-        ),
-        "double_booked": name_fields(
-            ("room", "date", "session", "courses"), find_double_booked(timetable)
-        ),
-    }
-
-
-def student_load_to_json(registrations, timetable):
-    """Return the heavy days and consecutive papers, ready to send as JSON."""
-    return {
-        "heavy_days": name_fields(
-            ("student", "date", "courses"), find_heavy_days(registrations, timetable)
-        ),
-        "consecutive": name_fields(
-            ("student", "date", "am_course", "pm_course"),
-            find_consecutive(registrations, timetable),
-        ),
-    }
-
-
-def build_results(registrations, rooms, timetable, input_errors):
-    """Run every check and suggestion. Return the full response as a dictionary."""
-    moves, unplaced, corrected = suggest_moves(registrations, rooms, timetable)
+def to_json(results):
+    """Return the results from main.py in the form described in docs/API.md."""
     placement = ("course", "date", "session", "room")
+    corrected = [(course, *place) for course, place in sorted(results["corrected"].items())]
     return {
-        "input_errors": input_errors,
-        "clashes": clashes_to_json(find_clashes(registrations, timetable)),
-        "room_problems": room_problems_to_json(registrations, rooms, timetable),
-        "student_load": student_load_to_json(registrations, timetable),
-        "suggestions": name_fields(placement, moves),
-        "unplaced": unplaced,
-        "corrected_timetable": name_fields(
-            placement, [(course, *place) for course, place in sorted(corrected.items())]
-        ),
+        "input_errors": results["errors"],
+        "clashes": [
+            {"student": student, "courses": [first, second], "date": day, "session": session}
+            for student, first, second, day, session in results["clashes"]
+        ],
+        "room_problems": {
+            "over_capacity": name_fields(
+                ("course", "room", "enrolled", "capacity"), results["over_capacity"]
+            ),
+            "double_booked": name_fields(
+                ("room", "date", "session", "courses"), results["double_booked"]
+            ),
+        },
+        "student_load": {
+            "heavy_days": name_fields(
+                ("student", "date", "courses"), results["heavy_days"]
+            ),
+            "consecutive": name_fields(
+                ("student", "date", "am_course", "pm_course"), results["consecutive"]
+            ),
+        },
+        "suggestions": name_fields(placement, results["moves"]),
+        "unplaced": results["unplaced"],
+        "corrected_timetable": name_fields(placement, corrected),
     }
-
-
-def results_from_folder(folder):
-    """Load the three CSV files in a folder and return the full results."""
-    folder = Path(folder)
-    rooms, room_errors = load_rooms(folder / "rooms.csv")
-    timetable, timetable_errors = load_timetable(folder / "timetable.csv", rooms)
-    registrations, registration_errors = load_registrations(
-        folder / "registrations.csv", timetable
-    )
-    errors = room_errors + timetable_errors + registration_errors
-    return build_results(registrations, rooms, timetable, errors)
 
 
 def get_rows(data, name):
@@ -129,7 +83,7 @@ def results_from_json(data):
         get_rows(data, "registrations"), timetable
     )
     errors = room_errors + timetable_errors + registration_errors
-    return build_results(registrations, rooms, timetable, errors)
+    return to_json(analyse_data(registrations, rooms, timetable, errors))
 
 
 def results_from_uploads(uploads):
@@ -137,7 +91,7 @@ def results_from_uploads(uploads):
     with TemporaryDirectory() as folder:
         for name, upload in uploads.items():
             (Path(folder) / f"{name}.csv").write_bytes(upload.file.read())
-        return results_from_folder(folder)
+        return to_json(analyse(folder))
 
 
 def send_body_error(request, error):
@@ -160,7 +114,7 @@ def send_error(request, error):
 
 def create_app(folder):
     """Return the web app, serving the results for one dataset folder."""
-    results = results_from_folder(folder)
+    results = to_json(analyse(folder))
     app = FastAPI(title="Examination Timetable Clash Detector")
     app.add_exception_handler(HTTPException, send_error)
     app.add_exception_handler(RequestValidationError, send_body_error)
