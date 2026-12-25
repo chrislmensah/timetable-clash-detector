@@ -1,8 +1,7 @@
 """Tests for checks.py."""
 
-from pathlib import Path
-
 import pytest
+from helpers import load_sample
 
 from checks import (
     find_clashes,
@@ -11,18 +10,6 @@ from checks import (
     find_heavy_days,
     find_over_capacity,
 )
-from loader import load_registrations, load_rooms, load_timetable
-
-SAMPLES = Path(__file__).parent.parent / "samples"
-
-
-def load_sample(name):
-    """Return (registrations, rooms, timetable) for one sample folder."""
-    folder = SAMPLES / name
-    rooms, _ = load_rooms(folder / "rooms.csv")
-    timetable, _ = load_timetable(folder / "timetable.csv", rooms)
-    registrations, _ = load_registrations(folder / "registrations.csv", timetable)
-    return registrations, rooms, timetable
 
 
 def test_two_papers_in_the_same_slot_clash():

@@ -1,22 +1,11 @@
 """Tests for suggest.py."""
 
-from pathlib import Path
+from helpers import load_sample
 
 from checks import find_clashes, find_double_booked, find_over_capacity
-from loader import load_registrations, load_rooms, load_timetable
 from suggest import build_conflict_graph, suggest_moves
 
-SAMPLES = Path(__file__).parent.parent / "samples"
 ROOMS = {"LT-1": 100, "LT-2": 150, "SCB-1": 60}
-
-
-def load_sample(name):
-    """Return (registrations, rooms, timetable) for one sample folder."""
-    folder = SAMPLES / name
-    rooms, _ = load_rooms(folder / "rooms.csv")
-    timetable, _ = load_timetable(folder / "timetable.csv", rooms)
-    registrations, _ = load_registrations(folder / "registrations.csv", timetable)
-    return registrations, rooms, timetable
 
 
 def test_courses_that_share_a_student_are_joined():
