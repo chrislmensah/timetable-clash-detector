@@ -1,0 +1,8 @@
+problem,student,courses,room,date,session,details
+input error,,,,,,rooms.csv line 3: invalid capacity 'abc'
+input error,,,,,,rooms.csv line 4: invalid capacity '-5'
+input error,,,,,,timetable.csv line 3: invalid date '2026-02-30'
+input error,,,,,,timetable.csv line 4: invalid session 'NIGHT'
+input error,,,,,,timetable.csv line 5: unknown room 'LT-9'
+input error,,,,,,registrations.csv line 3: unknown course 'CSM999'
+input error,,,,,,registrations.csv line 4: missing student

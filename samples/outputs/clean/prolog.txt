@@ -1,0 +1,3 @@
+Clashes: 0
+Rooms over capacity: 0
+Heavy days: 0

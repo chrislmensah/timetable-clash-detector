@@ -1,0 +1,5 @@
+Clashes: 1
+CLASH: 10432 CSM251 MATH221 (2026-05-12 AM)
+Rooms over capacity: 1
+OVER CAPACITY: LT-2 180/150
+Heavy days: 0

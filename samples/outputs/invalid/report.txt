@@ -1,0 +1,28 @@
+EXAMINATION TIMETABLE REPORT
+
+Input errors: 7
+rooms.csv line 3: invalid capacity 'abc'
+rooms.csv line 4: invalid capacity '-5'
+timetable.csv line 3: invalid date '2026-02-30'
+timetable.csv line 4: invalid session 'NIGHT'
+timetable.csv line 5: unknown room 'LT-9'
+registrations.csv line 3: unknown course 'CSM999'
+registrations.csv line 4: missing student
+
+Clashes: 0
+
+Courses with clashes: 0
+
+Students with clashes: 0
+
+Rooms over capacity: 0
+
+Rooms booked twice: 0
+
+Heavy days: 0
+
+Consecutive papers: 0
+
+Suggested moves: 0
+
+Courses that could not be placed: 0

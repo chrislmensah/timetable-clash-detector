@@ -1,0 +1,21 @@
+EXAMINATION TIMETABLE REPORT
+
+Input errors: 0
+
+Clashes: 0
+
+Courses with clashes: 0
+
+Students with clashes: 0
+
+Rooms over capacity: 0
+
+Rooms booked twice: 0
+
+Heavy days: 0
+
+Consecutive papers: 0
+
+Suggested moves: 0
+
+Courses that could not be placed: 0
