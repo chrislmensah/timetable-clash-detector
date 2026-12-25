@@ -15,17 +15,11 @@ from report import build_report, write_problems, write_timetable
 from suggest import suggest_moves
 
 
-def analyse(folder):
-    """Load one dataset folder. Return every problem and suggestion in a dictionary."""
-    folder = Path(folder)
-    rooms, room_errors = load_rooms(folder / "rooms.csv")
-    timetable, timetable_errors = load_timetable(folder / "timetable.csv", rooms)
-    registrations, registration_errors = load_registrations(
-        folder / "registrations.csv", timetable
-    )
+def analyse_data(registrations, rooms, timetable, errors):
+    """Return every problem and suggestion for loaded data in one dictionary."""
     moves, unplaced, corrected = suggest_moves(registrations, rooms, timetable)
     return {
-        "errors": room_errors + timetable_errors + registration_errors,
+        "errors": errors,
         "clashes": find_clashes(registrations, timetable),
         "over_capacity": find_over_capacity(registrations, rooms, timetable),
         "double_booked": find_double_booked(timetable),
@@ -35,6 +29,18 @@ def analyse(folder):
         "unplaced": unplaced,
         "corrected": corrected,
     }
+
+
+def analyse(folder):
+    """Load the three CSV files in a folder and analyse them."""
+    folder = Path(folder)
+    rooms, room_errors = load_rooms(folder / "rooms.csv")
+    timetable, timetable_errors = load_timetable(folder / "timetable.csv", rooms)
+    registrations, registration_errors = load_registrations(
+        folder / "registrations.csv", timetable
+    )
+    errors = room_errors + timetable_errors + registration_errors
+    return analyse_data(registrations, rooms, timetable, errors)
 
 
 def run(folder, output):
