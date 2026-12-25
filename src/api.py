@@ -2,10 +2,11 @@
 
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated
 
 import uvicorn
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
@@ -131,8 +132,19 @@ def results_from_json(data):
     return build_results(registrations, rooms, timetable, errors)
 
 
+def results_from_uploads(uploads):
+    """Save the uploaded files in a temporary folder and return the full results."""
+    with TemporaryDirectory() as folder:
+        for name, upload in uploads.items():
+            (Path(folder) / f"{name}.csv").write_bytes(upload.file.read())
+        return results_from_folder(folder)
+
+
 def send_body_error(request, error):
-    """Return a 400 when the request body is not a JSON object."""
+    """Return a 400 when an upload lacks a file or the body is not a JSON object."""
+    if request.url.path == "/upload":
+        names = [problem["loc"][-1] for problem in error.errors()]
+        return JSONResponse({"error": f"Missing file: {', '.join(names)}"}, 400)
     return JSONResponse({"error": "The body must be a JSON object"}, 400)
 
 
@@ -162,6 +174,15 @@ def create_app(folder):
     def check_data(data: Annotated[dict, Body(examples=[EXAMPLE])]):
         """Check a timetable sent by another program and return all the results."""
         return results_from_json(data)
+
+    @app.post("/upload", responses={"4XX": {"description": "Missing file"}})
+    def upload_files(
+        rooms: UploadFile, timetable: UploadFile, registrations: UploadFile
+    ):
+        """Check three uploaded CSV files and return all the results."""
+        return results_from_uploads(
+            {"rooms": rooms, "timetable": timetable, "registrations": registrations}
+        )
 
     @app.get("/clashes")
     def get_clashes():
