@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from main import analyse
-from report import format_clash
+from report import build_report, format_clash
 
 PROJECT = Path(__file__).parent.parent
 SAMPLES = PROJECT / "samples"
@@ -39,3 +39,15 @@ def test_prolog_finds_the_same_clashes_as_python(name):
     assert [line for line in lines if line.startswith("CLASH:")] == [
         format_clash(clash) for clash in clashes
     ]
+
+
+@pytest.mark.parametrize("name", ["clean", "few", "many"])
+@pytest.mark.parametrize(
+    "title, prefix",
+    [("Rooms over capacity:", "OVER CAPACITY:"), ("Heavy days:", "HEAVY DAY:")],
+)
+def test_prolog_prints_the_same_problems_as_python(name, title, prefix):
+    report = build_report(analyse(SAMPLES / name)).splitlines()
+    expected = [line for line in report if line.startswith((title, prefix))]
+    lines = [line for line in run_prolog(name) if line.startswith((title, prefix))]
+    assert lines == expected
