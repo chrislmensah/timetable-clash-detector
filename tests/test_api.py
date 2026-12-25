@@ -167,3 +167,35 @@ def test_check_only_accepts_post():
     response = open_client("clean").get("/check")
     assert response.status_code == 405
     assert response.json() == {"error": "GET is not allowed for /check"}
+
+
+def open_sample_files(name):
+    """Return the three CSV files of a sample folder, ready to upload."""
+    return {
+        field: (f"{field}.csv", (SAMPLES / name / f"{field}.csv").read_bytes())
+        for field in ("rooms", "timetable", "registrations")
+    }
+
+
+def test_uploaded_files_are_checked():
+    response = open_client("clean").post("/upload", files=open_sample_files("few"))
+    assert response.status_code == 200
+    results = response.json()
+    assert results["clashes"][0]["courses"] == ["CSM251", "MATH221"]
+    assert results["room_problems"]["over_capacity"][0]["course"] == "CSM281"
+
+
+def test_mistakes_in_uploaded_files_keep_their_line_numbers():
+    response = open_client("clean").post("/upload", files=open_sample_files("invalid"))
+    assert response.status_code == 200
+    errors = response.json()["input_errors"]
+    assert len(errors) == 7
+    assert errors[0] == "rooms.csv line 3: invalid capacity 'abc'"
+
+
+def test_upload_names_a_missing_file():
+    files = open_sample_files("few")
+    del files["rooms"]
+    response = open_client("clean").post("/upload", files=files)
+    assert response.status_code == 400
+    assert response.json() == {"error": "Missing file: rooms"}
