@@ -27,7 +27,7 @@ This checks the sample timetable in `samples/few`, prints a report and saves the
 
 ## 3. Add your own timetable
 
-The program reads a folder that contains three CSV files. There is no upload button: you put the files in a folder and give the program its name.
+The program reads a folder that contains three CSV files. You put the files in a folder and give the program its name. You can also upload them in a browser: see section 5.
 
 1. Make a folder in the project, such as `my_exams`.
 2. Put these three files in it, with exactly these names and column headings:
@@ -110,11 +110,12 @@ Leave this terminal open, because the server stops when it closes. Press `Ctrl+C
 
 Open http://127.0.0.1:8000 in a browser to see the Swagger page. To try an address, click it, then **Try it out**, then **Execute**.
 
-There are two ways to use it:
+There are three ways to use it:
 
 | Way | How |
 |---|---|
 | Read results for a folder | Start the server with your folder, then open an address such as http://127.0.0.1:8000/clashes. Restart the server after changing the files |
+| Upload your files | On the Swagger page, open `POST /upload`, click **Try it out**, choose your three CSV files and click **Execute** |
 | Send a timetable from another program | Send it as JSON to `POST /check`. No folder or restart is needed for the data you send |
 
 To send the sample request, open a second terminal and run this in PowerShell:
