@@ -9,5 +9,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y swi-prolog-nox
       - run: python -m ruff check .
       - run: python -m pytest
