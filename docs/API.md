@@ -19,6 +19,7 @@ Base address: `http://127.0.0.1:8000`. The folder supplies the data for the `GET
 | Method | Address | Purpose |
 |---|---|---|
 | POST | `/check` | Check data sent by another program |
+| POST | `/upload` | Check three uploaded CSV files |
 | GET | `/clashes` | Direct clashes in the loaded folder |
 | GET | `/room-problems` | Over-capacity and double-booked rooms |
 | GET | `/student-load` | Heavy days and consecutive papers |
@@ -101,6 +102,16 @@ Moving CSM251 is enough to remove the clash, so there is one suggestion.
 
 An empty list means no problem of that type was found. The problems listed are those in the timetable as it was sent, before any suggested move.
 
+## POST /upload
+
+Send the three CSV files as form data (`multipart/form-data`), in fields named `rooms`, `timetable` and `registrations`. The response has the same fields as `/check`, but `input_errors` gives line numbers, such as `rooms.csv line 3: invalid capacity 'abc'`. The files are deleted after the check.
+
+```
+curl -X POST http://127.0.0.1:8000/upload -F "rooms=@samples/few/rooms.csv" -F "timetable=@samples/few/timetable.csv" -F "registrations=@samples/few/registrations.csv"
+```
+
+If a file is left out, the status is 400 and the message names it: `{"error": "Missing file: rooms"}`.
+
 ## Errors
 
 Every error returns JSON in this form:
@@ -112,7 +123,7 @@ Every error returns JSON in this form:
 | Status | Meaning |
 |---|---|
 | 200 | The check ran, even if it found problems or skipped invalid rows |
-| 400 | The body isn't valid JSON, a required list is missing, or a list contains something other than objects |
+| 400 | The body isn't valid JSON, a required list or file is missing, or a list contains something other than objects |
 | 404 | The address doesn't exist |
 | 405 | The address exists but doesn't accept that method |
 
