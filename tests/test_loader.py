@@ -175,3 +175,38 @@ def test_registrations_from_json_use_the_same_rules():
     registrations, errors = check_registrations(rows, TIMETABLE)
     assert registrations == {"10432": {"CSM251"}}
     assert errors == ["registrations item 2: unknown course 'X1'"]
+
+
+def test_blank_room_name_is_reported(tmp_path):
+    path = write_csv(tmp_path, "rooms.csv", "room,capacity\n,100\n")
+    assert load_rooms(path) == ({}, ["rooms.csv line 2: missing room"])
+
+
+def test_repeated_room_keeps_the_first_and_reports_the_second(tmp_path):
+    path = write_csv(tmp_path, "rooms.csv", "room,capacity\nLT-1,50\nLT-1,70\n")
+    assert load_rooms(path) == (
+        {"LT-1": 50},
+        ["rooms.csv line 3: duplicate room 'LT-1'"],
+    )
+
+
+def test_blank_course_is_reported(tmp_path):
+    rows = ",2026-05-12,AM,LT-1\n"
+    path = write_csv(tmp_path, "timetable.csv", TIMETABLE_HEADER + rows)
+    assert load_timetable(path, ROOMS) == ({}, ["timetable.csv line 2: missing course"])
+
+
+def test_wrong_column_names_are_reported_once(tmp_path):
+    path = write_csv(tmp_path, "rooms.csv", "room,size\nLT-1,100\nLT-2,150\n")
+    assert load_rooms(path) == ({}, ["rooms.csv: missing column: capacity"])
+
+
+def test_empty_file_is_reported(tmp_path):
+    path = write_csv(tmp_path, "rooms.csv", "")
+    assert load_rooms(path) == ({}, ["rooms.csv: missing column: room, capacity"])
+
+
+def test_file_that_is_not_utf8_is_reported(tmp_path):
+    path = tmp_path / "rooms.csv"
+    path.write_bytes("room,capacity\nCafé,100\n".encode("latin-1"))
+    assert load_rooms(path) == ({}, ["rooms.csv: not saved as UTF-8"])
